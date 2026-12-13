@@ -32,7 +32,7 @@
 
 ## Architecture
 
-Every turn streams upward from `Agent._agentic_loop()` as typed `AgentEvent` records (`AGENT_START`, `TEXT_DELTA`, `TOOL_CALL_START`, `APPROVAL_REQUEST`, `TOOL_CALL_COMPLETE`, `TEXT_COMPLETE`, `AGENT_ERROR`). Both frontends consume the exact same runtime semantics:
+Every LLM response is converted into standardized events that the agent consumes. This architecture cleanly separates the agent layer from the LLM client, making it easy to switch between providers like OpenRouter, Ollama, LM Studio, or vLLM without touching the core loop.
 
 ```text
   Terminal CLI (main.py + UI/tui.py)       Web Workspace (Agentic-coding/)
