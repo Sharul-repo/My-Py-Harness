@@ -78,7 +78,7 @@ Every LLM response is converted into standardized events that the agent consumes
 - **`uv`** (recommended) or `pip`
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/Sharul-repo/My-Py-Harness.git
 cd fastapiv1
 uv sync
 ```
@@ -88,7 +88,7 @@ uv sync
 Copy `.env.example` to `.env` in your target runtime folder (`./.env` for the Terminal CLI, `./Agentic-coding/backend/.env` for the Web Workspace). Any OpenAI-compatible provider works:
 
 - **Terminal CLI (`main.py` -> `./.env`):** uses `API_KEY` and `BASE_URL` (matches `./.env.example`).
-- **Web Workspace (`Agentic-coding/run.py` -> `./Agentic-coding/backend/.env`):** uses `OPENROUTER_API_KEY` and `BASE_URL` (matches `./Agentic-coding/backend/.env.example`).
+- **Web Workspace (`Agentic-coding/run.py` -> `./Agentic-coding/backend/.env`):** uses `API_KEY` and `BASE_URL` (matches `./Agentic-coding/backend/.env.example`).
 
 ```env
 # Terminal CLI (.env): API_KEY=...
@@ -117,13 +117,13 @@ name = "openai/gpt-4o"
 temperature = 0.6
 context_window = 204800
 
-# MCP server over stdio (npx / uvx)
+# MCP server over stdio (npx / uvx) example
 [mcp_servers.duckduckgo-search]
 enabled = true
 command = "uvx"
 args = ["duckduckgo-mcp-server"]
 
-# MCP server over HTTP/SSE
+# MCP server over HTTP/SSE example
 [mcp_servers.spacemolt]
 enabled = false
 url = "https://game.spacemolt.com/mcp"
