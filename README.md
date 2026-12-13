@@ -16,7 +16,7 @@
 ╚═╝  ╚═╝ ╚═╝  ╚═╝ ╚═╝  ╚═╝ ╚═╝  ╚═══╝ ╚══════╝ ╚══════╝ ╚══════╝
 ```
 
-**A Python-native agentic coding harness built around a streaming async-generator ReAct runtime — with an interactive Rich Terminal CLI and a single-process FastAPI + `xterm.js` Web Workspace.**
+**A Python-native agentic coding harness with an Async ReAct runtime, built-in dev tools, MCP support, HITL , and token-aware context management.**
 
 [Interface Preview](#interface-preview) · [Architecture](#architecture) · [Capabilities](#capabilities) · [Installation & Setup](#installation--setup) · [Quick Start](#quick-start) · [How to Use MY-PY Harness](#how-to-use-my-py-harness) · [Future Scope](#future-scope)
 
