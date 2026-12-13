@@ -26,7 +26,7 @@
 
 | Terminal CLI (`minimal-black`) | Web Workspace (`obsidian-emerald`) |
 |---|---|
-| ![MY-PY Harness Terminal CLI](terminalui.png) | ![MY-PY Harness Web Workspace](webui.png) |
+| ![MY-PY Harness Terminal CLI](terminalUI.png) | ![MY-PY Harness Web Workspace](webUI.png) |
 
 ---
 
