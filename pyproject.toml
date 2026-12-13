@@ -1,0 +1,23 @@
+[project]
+name = "codingaiagent"
+version = "0.1.0"
+description = "Terminal based Coding AI Agent"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.3.1",
+    "ddgs>=9.16.0",
+    "dotenv>=0.9.9",
+    "fastapi>=0.165.0",
+    "fastmcp>=4.0.3",
+    "httpx>=0.28.1",
+    "langchain-sandbox>=0.0.6",
+    "openai>=2.15.0",
+    "platformdirs>=4.11.0",
+    "pydantic>=2.12.5",
+    "rich>=14.3.1",
+    "tiktoken>=0.12.0",
+    "tomli>=2.4.1",
+    "trafilatura>=2.3.1",
+    "uvicorn[standard]>=0.52.4",
+]

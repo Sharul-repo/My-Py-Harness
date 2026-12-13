@@ -1,0 +1,5 @@
+# Agentic Coding — FastAPI back-end
+# The agent-core deps (openai, tiktoken, fastmcp, ddgs, httpx, pydantic, ...)
+# come from the parent project's environment and are NOT duplicated here.
+fastapi>=0.110
+uvicorn[standard]>=0.29

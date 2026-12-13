@@ -1,0 +1,10 @@
+# Backend agent config for the Agentic Coding web UI.
+hooks_enabled = false
+approval = "on-request"
+reasoning = "high"
+max_turns = 1000
+
+[model]
+name = "local/Qwen4-35B-A3B-oQ6e-mtp-inco"
+temperature = 0.6
+context_window = 512000

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Coding — Terminal</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header Bar -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <button id="btn-sidebar-toggle" class="icon-btn" title="Toggle Sidebar (Ctrl+B)" aria-label="Toggle Sidebar">☰</button>
+        <span class="brand-mark">✦</span>
+        <span class="brand-title">Agentic Coding</span>
+        <button id="btn-session-pill" class="pill pill-session" title="Click to copy session ID">
+          <span class="dot"></span>
+          <span id="header-session-id">no session</span>
+        </button>
+        <span id="header-state-badge" class="pill pill-state state-idle">idle</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-new-session" class="top-btn" title="New Session (/new)">+ New</button>
+        <button id="btn-save-session" class="top-btn" title="Save Session (/save)">Save</button>
+        <button id="btn-checkpoint" class="top-btn" title="Create Checkpoint (/checkpoint)">Checkpoint</button>
+        <button id="btn-clear-chat" class="top-btn" title="Clear Context (/clear)">Clear</button>
+        <button id="btn-settings" class="top-btn top-btn-accent" title="Settings (/config)">⚙ Settings</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <div id="workspace-body">
+      <!-- Collapsible Left Sidebar (V2) -->
+      <aside id="sidebar" class="sidebar">
+        <nav class="sidebar-tabs" role="tablist">
+          <button class="sidebar-tab active" data-tab="sessions">Sessions</button>
+          <button class="sidebar-tab" data-tab="tools">Tools &amp; MCP</button>
+          <button class="sidebar-tab" data-tab="outputs">Outputs</button>
+        </nav>
+
+        <!-- Tab: Sessions & Checkpoints -->
+        <section id="tab-sessions" class="sidebar-panel active">
+          <div class="panel-section">
+            <div class="section-header">
+              <span>Active Sessions</span>
+              <button id="btn-refresh-sessions" class="mini-btn" title="Refresh">↻</button>
+            </div>
+            <div id="active-sessions-list" class="item-list">
+              <div class="empty-hint">No active session yet</div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <span>Saved Sessions</span>
+            </div>
+            <div id="saved-sessions-list" class="item-list">
+              <div class="empty-hint">None saved on disk</div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <span>Checkpoints</span>
+              <button id="btn-sidebar-checkpoint" class="mini-btn" title="Create checkpoint">+ Add</button>
+            </div>
+            <div class="restore-row">
+              <input id="input-checkpoint-id" type="text" placeholder="checkpoint_id to restore..." />
+              <button id="btn-restore-id" class="mini-btn">Restore</button>
+            </div>
+            <div id="checkpoints-list" class="item-list">
+              <div class="empty-hint">No checkpoints recorded</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Tools & MCP -->
+        <section id="tab-tools" class="sidebar-panel">
+          <div class="panel-section">
+            <div class="section-header">
+              <span>MCP Servers</span>
+              <button id="btn-refresh-tools" class="mini-btn" title="Refresh">↻</button>
+            </div>
+            <div id="mcp-servers-list" class="item-list">
+              <div class="empty-hint">No MCP servers configured</div>
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-header">
+              <span>Registered Tools</span>
+              <span id="tools-count-badge" class="count-badge">0</span>
+            </div>
+            <input id="input-tool-filter" class="filter-input" type="text" placeholder="Filter tools..." />
+            <div id="tools-list" class="item-list">
+              <div class="empty-hint">Loading tools...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab: Full Tool Outputs & Diffs -->
+        <section id="tab-outputs" class="sidebar-panel">
+          <div class="panel-section">
+            <div class="section-header">
+              <span>Recent Tool Outputs</span>
+              <button id="btn-clear-outputs" class="mini-btn">Clear</button>
+            </div>
+            <div id="tool-outputs-list" class="item-list">
+              <div class="empty-hint">Tool results &amp; diffs appear here</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Terminal Column -->
+      <main id="terminal-column">
+        <div id="terminal"></div>
+
+        <!-- Optional Approval Quick-Action Strip (synced with terminal y/n prompt) -->
+        <div id="approval-bar" class="approval-bar hidden">
+          <div class="approval-bar-info">
+            <span class="approval-tag">APPROVAL REQUIRED</span>
+            <span id="approval-bar-desc">Tool execution pending</span>
+          </div>
+          <div class="approval-bar-actions">
+            <button id="btn-approve-yes" class="approve-btn yes">✓ Approve (y)</button>
+            <button id="btn-approve-no" class="approve-btn no">✗ Reject (n)</button>
+          </div>
+        </div>
+
+        <!-- Slash Command Autocomplete Strip -->
+        <div id="cmd-hints" class="cmd-hints hidden"></div>
+      </main>
+    </div>
+
+    <!-- Bottom Status & Token Usage Footer -->
+    <footer id="statusbar">
+      <div class="status-left">
+        <span class="status-item" title="Active Model">
+          <span class="status-label">model</span>
+          <span id="footer-model" class="status-val">—</span>
+        </span>
+        <span class="status-sep">·</span>
+        <span class="status-item" title="Approval Policy">
+          <span class="status-label">policy</span>
+          <span id="footer-policy" class="status-val">—</span>
+        </span>
+        <span class="status-sep">·</span>
+        <span class="status-item" title="Reasoning Effort">
+          <span class="status-label">reasoning</span>
+          <span id="footer-reasoning" class="status-val">—</span>
+        </span>
+      </div>
+      <div class="status-right">
+        <span id="footer-tokens" class="status-item" title="Prompt / Completion / Total tokens">
+          tokens: 0
+        </span>
+        <span class="status-sep">·</span>
+        <span id="footer-context" class="status-item" title="Context window usage">
+          ctx: 0%
+        </span>
+        <span class="status-sep">·</span>
+        <span id="footer-cwd" class="status-item status-cwd" title="Working directory">
+          —
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>⚙ Session Settings</span>
+        <button id="btn-close-settings" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <label class="field">
+          <span>Model Name</span>
+          <input id="setting-model" type="text" placeholder="e.g. openai/gpt-4o" />
+        </label>
+        <label class="field">
+          <span>Approval Policy</span>
+          <select id="setting-approval">
+            <option value="on-request">on-request (ask for mutating/outside-cwd)</option>
+            <option value="on-failure">on-failure (ask on failure)</option>
+            <option value="auto">auto (auto-approve safe edits)</option>
+            <option value="never">never (deny mutating)</option>
+            <option value="yolo">yolo (auto-approve all)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Reasoning Effort</span>
+          <select id="setting-reasoning">
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Theme</span>
+          <select id="setting-theme">
+            <option value="tokyo-night">Tokyo Night (tokyo-night)</option>
+            <option value="catppuccin-mocha">Catppuccin Mocha (catppuccin-mocha)</option>
+            <option value="nord-frost">Nord Frost (nord-frost)</option>
+            <option value="gruvbox-amber">Gruvbox Amber (gruvbox-amber)</option>
+            <option value="obsidian-emerald">Obsidian Emerald (obsidian-emerald)</option>
+            <option value="retro-phosphor">Retro Phosphor (retro-phosphor)</option>
+          </select>
+        </label>
+        <div class="settings-grid">
+          <label class="field">
+            <span>Temperature (0.0 – 2.0)</span>
+            <input id="setting-temp" type="number" step="0.05" min="0" max="2" placeholder="0.6" />
+          </label>
+          <label class="field">
+            <span>Context Window</span>
+            <input id="setting-ctx" type="number" step="1024" min="1024" placeholder="204800" />
+          </label>
+          <label class="field">
+            <span>Max Turns</span>
+            <input id="setting-max-turns" type="number" step="1" min="1" max="2000" placeholder="100" />
+          </label>
+          <label class="field" title="Write changes into backend/.ai-agent/config.toml">
+            <span>Persist Config</span>
+            <select id="setting-persist">
+              <option value="true">Save to config.toml</option>
+              <option value="false">Session only (temporary)</option>
+            </select>
+          </label>
+          <label class="field field-full">
+            <span>Working Directory (CWD)</span>
+            <input id="setting-cwd" type="text" placeholder="Absolute or relative directory path" />
+          </label>
+        </div>
+        <div class="settings-hint">
+          <span>Config file:</span>
+          <code id="setting-config-path">.ai-agent/config.toml</code>
+        </div>
+        <div id="settings-error" class="form-error hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-settings" class="top-btn">Cancel</button>
+          <button type="submit" class="top-btn top-btn-accent">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@xterm/addon-canvas@0.7.0/lib/addon-canvas.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

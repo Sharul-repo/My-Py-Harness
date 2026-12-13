@@ -1,0 +1,7 @@
+[mcp_servers.spacemolt]
+url = "https://game.spacemolt.com/mcp"
+
+[mcp_servers.duckduckgo-search]
+enabled = true
+command = "uvx"
+args = ["duckduckgo-mcp-server"]

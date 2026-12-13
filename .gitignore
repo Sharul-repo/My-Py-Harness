@@ -1,0 +1,34 @@
+# Environment & secrets (never commit .env files)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Runtime artifacts, logs & local session state
+test_trace_*.txt
+*_frames.json
+*.tmp
+saved_sessions.json
+_test_approval*.txt
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

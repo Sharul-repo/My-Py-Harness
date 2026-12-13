@@ -1,0 +1,27 @@
+hooks_enabled = false
+
+[model]
+name = "local/Qwen4-35B-A3B-oQ6e-mtp-inco"
+temperature = 0.6
+context_window = 512000
+reasoning = "high"
+
+[[hooks]]
+name='test_before_tool'
+trigger='before_tool'
+command='python ./scripts/test_tool.py'
+
+[[hooks]]
+name='test_after_tool'
+trigger='after_tool'
+command='python ./scripts/test_tool.py'
+
+[[hooks]]
+name='test_before_agent'
+trigger='before_agent'
+command='python ./scripts/test_tool.py'
+
+[[hooks]]
+name='test_after_agent'
+trigger='after_agent'
+command='python ./scripts/test_tool.py'
